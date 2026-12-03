@@ -1,31 +1,49 @@
-from flask import Flask
+from flask import Flask, request
 
 app = Flask(__name__)
 
-menu = """
-<nav>
-<a href="/">Início</a> |
-<a href+"/sobre">Sobre</a> |
-<a href="/contato">Contato</a>
-</nav>
-<hr>
-"""
-
 @app.route("/")
 def inicio():
-    return menu + "<h1>Página inicial!</h1><p>Bem-vindo(a)  ao meu site!</a>"
+    return """
+    <h1>Página inicial</h1>
+    <p>Teste acessar uma rota inexistente, como <a href="/nao-existe</a><a>
+"""
 
-@app.route("/sobre")
-def sobre():
-    return menu + "<h1>Sobre</h1><p>Site feito com Python e Flask</p>"
+@app.route("/erro-teste")
+def erro_teste():
+    resultado = 10 / 0
+    return str(resultado)
 
-@app.route("/contato")
-def contato():
-    return menu + (
-        "<h1>Contato</h1?>"
-        "<p>Email: contato@meusite.com</p>"
-        "<p>Tel: (51) 99999-9999</p>"
-    )
+@app.errorhandler(404)
+def pagina_nao_encontrada(erro):
+    caminho_tentado = request.path
+    return f"""
+    <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 60px;">
+    <h1 style="font-size: 72px; color: #d9534f; margin-bottom: 10px;">404</h1>
+    <h2>Ops! Página não encontrada</h2>
+    <p>O endereço <strong><code> {caminho_tentado}</code></strong>não existe neste servidor.</p>
+    <p style="color: #666; font-size: 1px;">Detalhe técnico:{erro}</p>
+    <br>
+    <a href"/" style="padding: 10px 20px; background-color: #0275d8;color: white; text-decoration: none; border-radius: 5px;">
+            Voltar para o Início
+    </a>
+    </div>
+""", 404
 
-if __name__ == "__main__":
-    app.run(debug=True)
+@app.errorhandler(500)
+def erro_interno(erro):
+    return """
+        <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 60px;">
+        <h1 style="font-size: 72px; color: #f0ad4e; margin-bottom: 10px;>500</h1>"
+        <H2>Erro interno no servidor</h2>
+        <p>
+            Ocorreu uma falha ao processar a solicitação.
+            Tente novamente mais tarde.
+        </p>
+        <br>
+        <a href="/" style="padding: 10px 20px: background-color: #5bc0de; color: white; text-decoration: none; border-radius: 5px;">
+                Voltar para o início
+        </a>
+        </div>
+        404
+""",
