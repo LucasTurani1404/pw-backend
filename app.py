@@ -8,7 +8,9 @@ def inicio():
         "index.html",
         titulo="Meu site incrível",
         mensagem="Bem vindo(a)",
-        autor="Lucas"
+        autor="Lucas",
+        clima="Ensolarado",
+        temperatura="26º"
     )
     
 if __name__ == "__main__":
